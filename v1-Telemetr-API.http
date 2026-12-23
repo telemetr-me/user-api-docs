@@ -261,13 +261,28 @@ Content-Type: application/json
 {"channelId": "https://max.ru/{{maxChannelId}}"}
 
 ### MAX: поиск каналов
-# Фильтров пять: query, category, subscribers_from, subscribers_to и страница
-# (limit до 100, offset до 10 000). Сортировок две — subscribers_desc и subscribers_asc.
-# Поиск полнотекстовый, как у Telegram: «новостей» найдёт «новости»; запрос до 100 слов.
+# Фильтры: query, category, subscribers_from, subscribers_to, границы долей аудитории
+# sex_male_percent_from/_to и sex_female_percent_from/_to, флаги меток is_sanctioned и
+# is_scam и страница (limit до 100, offset до 10 000). Сортировок две — subscribers_desc и
+# subscribers_asc. Любой другой фильтр — отказ 39. Поиск полнотекстовый, как у Telegram:
+# «новостей» найдёт «новости»; запрос до 100 слов.
 GET {{baseUrl}}/v1/channels/search?
     query={{maxChannelSearchQuery}}
     &platform=max
     &subscribers_from=100000
+    &limit=20
+Authorization: Bearer {{maxBearerToken}}
+Accept: application/json
+
+### MAX: поиск каналов без меток
+# is_sanctioned=false убирает каналы с открытой меткой Telemetr, true оставляет только их;
+# is_scam — то же для метки «мошенничество». Значения true, false, 1, 0; пустое — без
+# фильтра, другое — отказ 39. У каждого канала в выдаче есть is_badlisted и restrictions
+# (названия причин открытых меток), как в карточке.
+GET {{baseUrl}}/v1/channels/search?
+    query={{maxChannelSearchQuery}}
+    &platform=max
+    &is_sanctioned=false
     &limit=20
 Authorization: Bearer {{maxBearerToken}}
 Accept: application/json
